@@ -1,0 +1,26 @@
+[
+  {
+    "account_id": "act_1001",
+    "account_name": "US Prospecting",
+    "balance": 800,
+    "spend_3d": 1500,
+    "spend_7d": 2800,
+    "currency": "USD"
+  },
+  {
+    "account_id": "act_1002",
+    "account_name": "Retargeting",
+    "balance": 120,
+    "spend_3d": 360,
+    "spend_7d": 770,
+    "currency": "USD"
+  },
+  {
+    "account_id": "act_1003",
+    "account_name": "Paused Test Account",
+    "balance": 500,
+    "spend_3d": 0,
+    "spend_7d": 0,
+    "currency": "USD"
+  }
+]

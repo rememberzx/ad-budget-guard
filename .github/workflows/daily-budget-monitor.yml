@@ -1,0 +1,57 @@
+name: Daily Budget Monitor
+
+on:
+  schedule:
+    # 09:00 Asia/Shanghai = 01:00 UTC
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Restore previous monitor state
+        id: cache-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: .state
+          key: budget-monitor-state-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            budget-monitor-state-${{ github.ref_name }}-
+
+      - name: Fetch live Meta account snapshots
+        run: |
+          python3 scripts/fetch_meta_account_snapshots.py \
+            --output references/live_accounts.json
+
+      - name: Run budget check and notify Feishu
+        run: |
+          mkdir -p .state
+          python3 scripts/check_budget_and_notify.py \
+            --input references/live_accounts.json \
+            --state-file .state/budget-monitor-state.json \
+            --notify-provider feishu-webhook \
+            --feishu-webhook "$FEISHU_WEBHOOK_URL"
+
+      - name: Save monitor state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .state
+          key: budget-monitor-state-${{ github.ref_name }}-${{ github.run_id }}

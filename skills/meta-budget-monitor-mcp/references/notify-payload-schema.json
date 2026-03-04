@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Meta Budget Alert Payload",
+  "type": "object",
+  "required": ["event_type", "severity", "checked_at_utc", "checked_at_bjt", "account", "metrics", "message"],
+  "properties": {
+    "event_type": {"type": "string", "const": "meta_budget_alert"},
+    "severity": {"type": "string", "enum": ["P1", "P2", "P3"]},
+    "checked_at_utc": {"type": "string"},
+    "checked_at_bjt": {"type": "string"},
+    "account": {
+      "type": "object",
+      "required": ["id", "name", "currency", "balance"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "currency": {"type": "string"},
+        "balance": {"type": "number"}
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "avg_daily_spend",
+        "spend_basis",
+        "remaining_days",
+        "threshold_days",
+        "suggested_topup_amount",
+        "suggested_topup_days"
+      ],
+      "properties": {
+        "avg_daily_spend": {"type": "number"},
+        "spend_basis": {"type": "string", "enum": ["3d", "7d"]},
+        "remaining_days": {"type": "number"},
+        "threshold_days": {"type": "number"},
+        "suggested_topup_amount": {"type": "number"},
+        "suggested_topup_days": {"type": "number"}
+      }
+    },
+    "message": {"type": "string"}
+  }
+}
